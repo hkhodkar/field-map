@@ -4,6 +4,9 @@ import { findArea, type AreaId } from "../areas/areas";
 import { BADGE_LAYER } from "../vehicles/useVehicleLayers";
 import type { LiveMap } from "./liveMap";
 
+// A small badge is hard to hit with a finger, so look this far around the point (CSS pixels)
+const REACH = 12;
+
 type PointerEvent = { point: { x: number; y: number } };
 
 // Hover and click for everything on the map. It is one place, because a vehicle lies
@@ -22,16 +25,37 @@ export function useMapPointer(
     const { map } = live;
     let hoveredAreaId: AreaId | null = null;
 
-    // The id of the top feature in this layer
-    const getIdAt = ({ point }: PointerEvent, layer: string) => {
-      const [feature] = map.queryRenderedFeatures([point.x, point.y], { layers: [layer] });
-      return feature?.properties?.id as unknown;
+    // Vehicles can cover each other, so take the nearest one and not the top one
+    const getVehicleIdAt = ({ point }: PointerEvent) => {
+      const features = map.queryRenderedFeatures(
+        [
+          [point.x - REACH, point.y - REACH],
+          [point.x + REACH, point.y + REACH],
+        ],
+        { layers: [BADGE_LAYER] },
+      );
+
+      let nearestId: string | null = null;
+      let nearestDistance = Infinity;
+      for (const { geometry, properties } of features) {
+        if (geometry.type !== "Point") continue;
+        const { x, y } = map.project(geometry.coordinates as [number, number]);
+        const distance = Math.hypot(x - point.x, y - point.y);
+        if (distance < nearestDistance) {
+          nearestDistance = distance;
+          nearestId = String(properties?.id);
+        }
+      }
+      return nearestId;
     };
     const getTargetAt = (event: PointerEvent) => {
-      const vehicleId = getIdAt(event, BADGE_LAYER);
-      if (typeof vehicleId === "string") return { vehicleId, areaId: null };
+      const vehicleId = getVehicleIdAt(event);
+      if (vehicleId) return { vehicleId, areaId: null };
 
-      const area = findArea(getIdAt(event, AREA_LAYER));
+      const [feature] = map.queryRenderedFeatures([event.point.x, event.point.y], {
+        layers: [AREA_LAYER],
+      });
+      const area = findArea(feature?.properties?.id);
       return { vehicleId: null, areaId: area?.properties.id ?? null };
     };
 

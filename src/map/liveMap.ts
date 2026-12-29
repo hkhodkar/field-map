@@ -13,6 +13,7 @@ export type SharedMap = Pick<
     | "getContainer"
     | "getCanvas"
     | "getZoom"
+    | "project"
     | "addImage"
     | "addSource"
     | "getSource"
