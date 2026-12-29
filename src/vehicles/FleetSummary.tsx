@@ -19,8 +19,8 @@ export function FleetSummary({ vehicles }: { vehicles: Vehicle[] }) {
   ).length;
 
   return (
-    <section className="px-5 pb-5">
-      <p className="text-2xl leading-snug font-light text-balance">
+    <section className="px-5 pb-4 md:pb-5">
+      <p className="text-xl leading-snug font-light text-balance md:text-2xl">
         {content.summary(moving, vehicles.length)}
       </p>
 

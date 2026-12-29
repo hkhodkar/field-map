@@ -45,7 +45,7 @@ function App() {
     <div className="relative h-dvh overflow-hidden bg-salt">
       {/* On a short screen the whole panel scrolls, because the list alone has no room */}
       <aside className="absolute inset-x-0 bottom-0 z-10 flex h-3/5 flex-col rounded-t-3xl bg-mangrove text-white shadow-2xl shadow-mangrove/40 md:inset-x-auto md:inset-y-4 md:start-4 md:h-auto md:w-92 md:rounded-3xl short:overflow-y-auto">
-        <header className="flex items-center justify-between gap-4 p-5">
+        <header className="flex items-center justify-between gap-4 px-5 py-4 md:py-5">
           <h1 className="text-lg font-semibold">{content.title}</h1>
           <LanguageButton />
         </header>

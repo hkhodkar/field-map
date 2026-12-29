@@ -11,7 +11,7 @@ export function AreaSelect({ selectedAreaId, onSelectArea }: Props) {
   const { lang, content } = useLang();
 
   return (
-    <label className="flex items-center gap-3 px-5 pb-5 text-sm">
+    <label className="flex items-center gap-3 px-5 pb-4 text-sm md:pb-5">
       {content.area}
       <span className="relative min-w-0 flex-1">
         <select
