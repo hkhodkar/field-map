@@ -12,7 +12,7 @@ function App() {
   const { content } = useLang();
   const [selectedAreaId, setSelectedAreaId] = useState<AreaId | null>(null);
   const [selectedVehicleId, setSelectedVehicleId] = useState<string | null>(null);
-  const vehicles = useVehicles();
+  const { vehicles, hasFailed } = useVehicles();
   const areaVehicles = selectedAreaId
     ? vehicles?.filter((vehicle) => vehicle.areaId === selectedAreaId)
     : vehicles;
@@ -43,7 +43,17 @@ function App() {
           <LanguageButton />
         </header>
 
-        {vehicles && areaVehicles ? (
+        {hasFailed && (
+          <p role="alert" className="px-5 pb-4 text-sm text-coral">
+            {content.vehiclesError}
+          </p>
+        )}
+        {!vehicles && !hasFailed && (
+          <p role="status" className="px-5 text-shallow">
+            {content.vehiclesLoading}
+          </p>
+        )}
+        {vehicles && areaVehicles && (
           <>
             <FleetSummary vehicles={vehicles} />
             <AreaSelect
@@ -56,10 +66,6 @@ function App() {
               onSelectVehicle={selectVehicle}
             />
           </>
-        ) : (
-          <p role="status" className="px-5 text-shallow">
-            {content.vehiclesLoading}
-          </p>
         )}
       </aside>
 
