@@ -12,6 +12,9 @@ type LangContent = {
     mapLoading: string;
     mapError: string;
     vehicles: string;
+    noVehicles: string;
+    area: string;
+    allAreas: string;
     summary: (moving: number, total: number) => string;
     status: Record<VehicleStatus, string>;
     kind: Record<VehicleKind, string>;
@@ -27,6 +30,9 @@ export const CONTENT: Record<Lang, LangContent> = {
         mapLoading: "Loading map…",
         mapError: "The map could not load. Refresh the page to try again.",
         vehicles: "Vehicles",
+        noVehicles: "No vehicles in this area.",
+        area: "Area",
+        allAreas: "All areas",
         summary: (moving, total) => `${moving} of ${total} vehicles are moving`,
         status: { moving: "Moving", stopped: "Stopped", offline: "Offline" },
         kind: { motorbike: "Motorbike", car: "Car" },
@@ -40,6 +46,9 @@ export const CONTENT: Record<Lang, LangContent> = {
         mapLoading: "جارٍ تحميل الخريطة…",
         mapError: "تعذّر تحميل الخريطة. حدّث الصفحة للمحاولة مرة أخرى.",
         vehicles: "المركبات",
+        noVehicles: "لا توجد مركبات في هذه المنطقة.",
+        area: "المنطقة",
+        allAreas: "كل المناطق",
         summary: (moving, total) => `المركبات المتحركة: ${moving} من ${total}`,
         status: { moving: "متحركة", stopped: "متوقفة", offline: "غير متصلة" },
         kind: { motorbike: "دراجة نارية", car: "سيارة" },

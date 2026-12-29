@@ -1,3 +1,4 @@
+import { findArea } from "../areas/areas";
 import { useLang } from "../i18n/lang";
 import { VehicleIcon } from "./VehicleIcon";
 import type { Vehicle, VehicleStatus } from "./vehicles";
@@ -15,10 +16,18 @@ export function VehicleList({ vehicles }: { vehicles: Vehicle[] }) {
     unit: "kilometer-per-hour",
   });
 
+  if (vehicles.length === 0) {
+    return (
+      <p className="border-t border-lagoon p-5 text-sm text-shallow">
+        {content.noVehicles}
+      </p>
+    );
+  }
+
   return (
     <ul
       aria-label={content.vehicles}
-      className="min-h-0 flex-1 divide-y divide-lagoon overflow-y-auto border-t border-lagoon px-5"
+      className="min-h-0 flex-1 divide-y divide-lagoon overflow-y-auto border-t border-lagoon px-5 short:flex-none short:overflow-visible"
     >
       {vehicles.map((vehicle) => (
         <li key={vehicle.id} className="flex items-center gap-3 py-3">
@@ -30,7 +39,7 @@ export function VehicleList({ vehicles }: { vehicles: Vehicle[] }) {
           </span>
 
           <div className="min-w-0 flex-1">
-            <p className="truncate">{vehicle.area[lang]}</p>
+            <p className="truncate">{findArea(vehicle.areaId)?.properties[lang]}</p>
             <p className="text-sm text-shallow">
               <bdi>{vehicle.id}</bdi>
             </p>

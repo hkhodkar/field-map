@@ -13,6 +13,9 @@
 }
 
 
+/* A phone on its side, or a very small one */
+@custom-variant short (@media (max-height: 40rem));
+
 /* Keep the map logo, credits and buttons out from under the panel */
 .mapboxgl-control-container,
 .maplibregl-control-container {
