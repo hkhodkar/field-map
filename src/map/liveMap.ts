@@ -1,6 +1,7 @@
 import type { FeatureCollection, Polygon } from "geojson";
 import type { LayerSpecification, Map as MapboxMap } from "mapbox-gl/esm";
 import type { Lang } from "../i18n/lang";
+import { WIDE_SCREEN } from "./panelPadding";
 
 // Only the methods that work the same in both libraries
 export type SharedMap = Pick<
@@ -37,7 +38,15 @@ export type LiveMap = {
 };
 
 const ABU_DHABI: [number, number] = [54.4, 24.46];
+const ALL_AREAS: [number, number] = [54.495, 24.445];
 
-export const START_VIEW = { center: ABU_DHABI, zoom: 11.5, pitch: 40 };
+export const PITCH = 40;
+
+// A phone has room for little of the map, so it starts further out, with all the areas in view
+export function getStartView(container: HTMLElement) {
+    return container.clientWidth < WIDE_SCREEN
+        ? { center: ALL_AREAS, zoom: 9.4, pitch: PITCH }
+        : { center: ABU_DHABI, zoom: 11.5, pitch: PITCH };
+}
 
 export type CreateMap = (container: HTMLElement, lang: Lang) => LiveMap;

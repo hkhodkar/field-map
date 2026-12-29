@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
-import { START_VIEW, type CreateMap, type LiveMap } from "./liveMap";
+import { getStartView, type CreateMap, type LiveMap } from "./liveMap";
 import type { AreaId } from "../areas/areas";
 import { useAreaLayers } from "../areas/useAreaLayers";
 import { useLang } from "../i18n/lang";
@@ -133,9 +133,9 @@ export function MapView({
 
   // Back to the start view, inside the padding that the map already has
   useEffect(() => {
-    if (resetViewCount > 0) {
-      live?.map.easeTo({ ...START_VIEW, bearing: 0, duration: 800 });
-    }
+    if (!live || resetViewCount === 0) return;
+    const { map } = live;
+    map.easeTo({ ...getStartView(map.getContainer()), bearing: 0, duration: 800 });
   }, [live, resetViewCount]);
 
   // Keep this order. On a new map the last camera move wins: padding, start view, then area, then vehicle.

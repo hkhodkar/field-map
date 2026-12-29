@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useLang } from "../i18n/lang";
-import { START_VIEW, type LiveMap } from "../map/liveMap";
+import { PITCH, type LiveMap } from "../map/liveMap";
 import { readColor } from "../map/readColor";
 import { AREA_LABELS, AREAS, findArea, getAreaView, type AreaId } from "./areas";
 
@@ -51,7 +51,7 @@ function addAreaLayers(live: LiveMap) {
     source: LABEL_LAYER,
     layout: {
       "text-font": labelFont,
-      "text-size": 14,
+      "text-size": ["interpolate", ["linear"], ["zoom"], 9.5, 11, 11, 14],
       "text-max-width": 7,
       // A narrow area can show its name above or below, if the middle is taken
       "text-variable-anchor": ["center", "bottom", "top"],
@@ -94,7 +94,7 @@ export function useAreaLayers(
     if (!area) return;
     // Fits inside the map's own padding, so the panel does not cover the area
     live.map.fitBounds(getAreaView(area), {
-      pitch: START_VIEW.pitch,
+      pitch: PITCH,
       maxZoom: 13.5,
       linear: true,
       duration: 800,

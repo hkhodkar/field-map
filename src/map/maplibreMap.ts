@@ -3,7 +3,7 @@ import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import "maplibre-gl/dist/maplibre-gl.css";
 import type { Lang } from "../i18n/lang";
 import { CONTROL_LABELS, translateControls } from "./controlLabels";
-import { START_VIEW, type CreateMap, type SharedMap } from "./liveMap";
+import { getStartView, type CreateMap, type SharedMap } from "./liveMap";
 
 maplibregl.setWorkerUrl(workerUrl);
 
@@ -27,7 +27,7 @@ function setLabelLanguage(map: maplibregl.Map, lang: Lang) {
 
 export const createMapLibreMap: CreateMap = (container, lang) => {
     const map = new maplibregl.Map({
-        ...START_VIEW,
+        ...getStartView(container),
         container,
         style: "https://tiles.openfreemap.org/styles/liberty",
         locale: CONTROL_LABELS[lang],

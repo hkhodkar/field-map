@@ -1,11 +1,11 @@
 import * as mapboxgl from "mapbox-gl/esm";
 import "mapbox-gl/dist/mapbox-gl.css";
 import { CONTROL_LABELS, translateControls } from "./controlLabels";
-import { START_VIEW, type CreateMap } from "./liveMap";
+import { getStartView, type CreateMap } from "./liveMap";
 
 export const createMapboxMap: CreateMap = (container, lang) => {
     const map = new mapboxgl.Map({
-        ...START_VIEW,
+        ...getStartView(container),
         accessToken: import.meta.env.VITE_MAPBOX_TOKEN,
         container,
         style: "mapbox://styles/mapbox/standard",

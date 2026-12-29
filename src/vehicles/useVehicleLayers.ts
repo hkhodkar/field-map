@@ -143,6 +143,7 @@ export function useVehicleLayers(
       // Smaller when zoomed out, so that vehicles cover each other less
       map.setLayoutProperty(layer, "icon-size", [
         "interpolate", ["linear"], ["zoom"],
+        9.5, ["case", isSelected, SELECTED_SIZE * 0.4, 0.4],
         11, ["case", isSelected, SELECTED_SIZE * 0.6, 0.6],
         14, ["case", isSelected, SELECTED_SIZE, 1],
       ]);

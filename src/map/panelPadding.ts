@@ -1,5 +1,5 @@
 const PANEL_WIDTH = 384; // 23rem panel + 1rem gap
-const WIDE_SCREEN = 768; // Tailwind's md breakpoint
+export const WIDE_SCREEN = 768; // Tailwind's md breakpoint
 
 // The panel floats over the map, so centre the map in the part you can see
 export function getPanelPadding(container: HTMLElement, dir: "ltr" | "rtl") {
