@@ -12,6 +12,7 @@ type LangContent = {
     mapLoading: string;
     mapError: string;
     vehicles: string;
+    vehiclesLoading: string;
     noVehicles: string;
     area: string;
     allAreas: string;
@@ -30,6 +31,7 @@ export const CONTENT: Record<Lang, LangContent> = {
         mapLoading: "Loading map…",
         mapError: "The map could not load. Refresh the page to try again.",
         vehicles: "Vehicles",
+        vehiclesLoading: "Loading vehicles…",
         noVehicles: "No vehicles in this area.",
         area: "Area",
         allAreas: "All areas",
@@ -46,6 +48,7 @@ export const CONTENT: Record<Lang, LangContent> = {
         mapLoading: "جارٍ تحميل الخريطة…",
         mapError: "تعذّر تحميل الخريطة. حدّث الصفحة للمحاولة مرة أخرى.",
         vehicles: "المركبات",
+        vehiclesLoading: "جارٍ تحميل المركبات…",
         noVehicles: "لا توجد مركبات في هذه المنطقة.",
         area: "المنطقة",
         allAreas: "كل المناطق",
