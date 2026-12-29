@@ -3,7 +3,11 @@ import type { Lang } from "../i18n/lang";
 
 // What the app needs from a map, whichever library draws it
 export type LiveMap = {
-    map: MapboxMap;
+    // Only the methods that work the same in both libraries
+    map: Pick<
+        MapboxMap,
+        "on" | "off" | "setPadding" | "easeTo" | "getContainer" | "remove"
+    >;
     setLanguage: (lang: Lang) => void;
 };
 

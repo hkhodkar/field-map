@@ -1,5 +1,6 @@
 import * as mapboxgl from "mapbox-gl/esm";
 import "mapbox-gl/dist/mapbox-gl.css";
+import { CONTROL_LABELS, translateControls } from "./controlLabels";
 import { START_VIEW, type CreateMap } from "./liveMap";
 
 export const createMapboxMap: CreateMap = (container, lang) => {
@@ -9,6 +10,7 @@ export const createMapboxMap: CreateMap = (container, lang) => {
         container,
         style: "mapbox://styles/mapbox/standard",
         language: lang,
+        locale: CONTROL_LABELS[lang],
     });
 
     map.addControl(new mapboxgl.NavigationControl());
@@ -18,5 +20,11 @@ export const createMapboxMap: CreateMap = (container, lang) => {
         }),
     );
 
-    return { map, setLanguage: (newLang) => map.setLanguage(newLang) };
+    return {
+        map,
+        setLanguage: (newLang) => {
+            map.setLanguage(newLang);
+            translateControls(container, newLang);
+        },
+    };
 };

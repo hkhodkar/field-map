@@ -28,3 +28,9 @@
     inset-inline-start: 24rem;
   }
 }
+
+/* The credits are English, so RTL would put the © signs in the wrong place */
+.mapboxgl-ctrl-attrib,
+.maplibregl-ctrl-attrib {
+  direction: ltr;
+}
