@@ -1,7 +1,7 @@
 import type { FeatureCollection, Polygon } from "geojson";
 import type { LayerSpecification, Map as MapboxMap } from "mapbox-gl/esm";
 import type { Lang } from "../i18n/lang";
-import { WIDE_SCREEN } from "./panelPadding";
+import { isNarrow } from "./panelPadding";
 
 // Only the methods that work the same in both libraries
 export type SharedMap = Pick<
@@ -44,7 +44,7 @@ export const PITCH = 40;
 
 // A phone has room for little of the map, so it starts further out, with all the areas in view
 export function getStartView(container: HTMLElement) {
-    return container.clientWidth < WIDE_SCREEN
+    return isNarrow(container)
         ? { center: ALL_AREAS, zoom: 9.4, pitch: PITCH }
         : { center: ABU_DHABI, zoom: 11.5, pitch: PITCH };
 }

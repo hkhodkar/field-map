@@ -1,6 +1,7 @@
 import type { GeoJSONSource } from "mapbox-gl/esm";
 import { useEffect, useRef } from "react";
 import type { LiveMap } from "../map/liveMap";
+import { isNarrow } from "../map/panelPadding";
 import { blendHeading, blendPosition, stepBack, type Placement } from "./motion";
 import { POLL_INTERVAL } from "./useVehicles";
 import { addVehicleImages, getBadgeName } from "./vehicleImages";
@@ -17,6 +18,7 @@ const MOVE_DURATION = POLL_INTERVAL + 500;
 const MAX_GAP = POLL_INTERVAL * 2;
 const CLOSE_ZOOM = 14.5;
 const SELECTED_SIZE = 1.4;
+const PHONE_SIZE = 0.7;
 
 // After a jump: a little behind the new place, so a moving vehicle drives on at once.
 // It is as far as a vehicle always is behind its newest position.
@@ -138,14 +140,16 @@ export function useVehicleLayers(
     const { map } = live;
     const isSelected = ["==", ["get", "id"], selectedVehicleId ?? ""] as const;
 
+    const size = isNarrow(map.getContainer()) ? PHONE_SIZE : 1;
+
     map.setFilter(RING_LAYER, [...isSelected]);
     for (const layer of [RING_LAYER, POINTER_LAYER, BADGE_LAYER]) {
       // Smaller when zoomed out, so that vehicles cover each other less
       map.setLayoutProperty(layer, "icon-size", [
         "interpolate", ["linear"], ["zoom"],
-        9.5, ["case", isSelected, SELECTED_SIZE * 0.4, 0.4],
-        11, ["case", isSelected, SELECTED_SIZE * 0.6, 0.6],
-        14, ["case", isSelected, SELECTED_SIZE, 1],
+        9.5, ["case", isSelected, SELECTED_SIZE * 0.34, 0.34],
+        11, ["case", isSelected, SELECTED_SIZE * size * 0.6, size * 0.6],
+        14, ["case", isSelected, SELECTED_SIZE * size, size],
       ]);
       map.setLayoutProperty(layer, "symbol-sort-key", ["case", isSelected, 1, 0]);
     }

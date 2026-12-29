@@ -5,7 +5,7 @@ export function VehicleIcon({ kind }: { kind: VehicleKind }) {
   return (
     <svg
       viewBox="0 0 24 24"
-      className="size-6"
+      className="size-4.5 md:size-6"
       fill="none"
       stroke="currentColor"
       strokeWidth="1.75"
