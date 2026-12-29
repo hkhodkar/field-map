@@ -11,3 +11,18 @@
   --color-signal: #ffc22e;
   --color-coral: #ff8f78;
 }
+
+
+/* Keep the Mapbox logo, credits and buttons out from under the panel */
+.mapboxgl-control-container {
+  position: absolute;
+  inset: 0 0 60%;
+  pointer-events: none;
+}
+
+@media (min-width: 48rem) {
+  .mapboxgl-control-container {
+    inset-block-end: 0;
+    inset-inline-start: 24rem;
+  }
+}

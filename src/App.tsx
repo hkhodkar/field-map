@@ -3,6 +3,7 @@ import { useLang } from "./i18n/lang";
 import { FleetSummary } from "./vehicles/FleetSummary";
 import { VehicleList } from "./vehicles/VehicleList";
 import { VEHICLES } from "./vehicles/vehicles";
+import { MapView } from "./map/MapView";
 
 function App() {
   const { content } = useLang();
@@ -19,7 +20,9 @@ function App() {
         <VehicleList vehicles={VEHICLES} />
       </aside>
 
-      <main className="absolute inset-0" aria-label={content.mapLabel} />
+      <main className="absolute inset-0" aria-label={content.mapLabel}>
+        <MapView />
+      </main>
     </div>
   );
 }
