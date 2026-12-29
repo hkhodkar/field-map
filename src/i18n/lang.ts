@@ -1,41 +1,41 @@
 import { createContext, useContext } from "react";
+import type { VehicleStatus } from "../vehicles/vehicles";
 
-export const LANGS = ["en", "ar"] as const;
-export type Lang = (typeof LANGS)[number];
+export type Lang = "en" | "ar";
 
 type LangContent = {
     dir: "ltr" | "rtl";
+    locale: string;
     name: string;
-    selectLabel: string;
     title: string;
     mapLabel: string;
-    panelTitle: string;
-    panelEmpty: string;
+    vehicles: string;
+    summary: (moving: number, total: number) => string;
+    status: Record<VehicleStatus, string>;
 };
 
 export const CONTENT: Record<Lang, LangContent> = {
     en: {
         dir: "ltr",
+        locale: "en-AE",
         name: "English",
-        selectLabel: "Language",
         title: "Field map",
         mapLabel: "Live map",
-        panelTitle: "Vehicles",
-        panelEmpty: "No vehicles yet.",
+        vehicles: "Vehicles",
+        summary: (moving, total) => `${moving} of ${total} vehicles are moving`,
+        status: { moving: "Moving", stopped: "Stopped", offline: "Offline" },
     },
     ar: {
         dir: "rtl",
+        locale: "ar-AE",
         name: "العربية",
-        selectLabel: "اللغة",
         title: "خريطة الميدان",
         mapLabel: "الخريطة المباشرة",
-        panelTitle: "المركبات",
-        panelEmpty: "لا توجد مركبات بعد.",
+        vehicles: "المركبات",
+        summary: (moving, total) => `المركبات المتحركة: ${moving} من ${total}`,
+        status: { moving: "متحركة", stopped: "متوقفة", offline: "غير متصلة" },
     },
 };
-
-export const isLang = (value: string): value is Lang =>
-    LANGS.some((lang) => lang === value);
 
 type LangContextValue = {
     lang: Lang;

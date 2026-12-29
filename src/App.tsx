@@ -1,22 +1,25 @@
-import { LanguageSelect } from "./components/LanguageSelect";
+import { LanguageButton } from "./components/LanguageButton";
 import { useLang } from "./i18n/lang";
+import { FleetSummary } from "./vehicles/FleetSummary";
+import { VehicleList } from "./vehicles/VehicleList";
+import { VEHICLES } from "./vehicles/vehicles";
 
 function App() {
   const { content } = useLang();
 
   return (
-    <div className="shell">
-      <header className="shell-header">
-        <h1>{content.title}</h1>
-        <LanguageSelect />
-      </header>
+    <div className="relative h-dvh overflow-hidden bg-salt">
+      <aside className="absolute inset-x-0 bottom-0 z-10 flex h-3/5 flex-col rounded-t-3xl bg-mangrove text-white shadow-2xl shadow-mangrove/40 md:inset-x-auto md:inset-y-4 md:start-4 md:h-auto md:w-92 md:rounded-3xl">
+        <header className="flex items-center justify-between gap-4 p-5">
+          <h1 className="text-lg font-semibold">{content.title}</h1>
+          <LanguageButton />
+        </header>
 
-      <aside className="shell-panel" aria-labelledby="panel-title">
-        <h2 id="panel-title">{content.panelTitle}</h2>
-        <p>{content.panelEmpty}</p>
+        <FleetSummary vehicles={VEHICLES} />
+        <VehicleList vehicles={VEHICLES} />
       </aside>
 
-      <main className="shell-map" aria-label={content.mapLabel} />
+      <main className="absolute inset-0" aria-label={content.mapLabel} />
     </div>
   );
 }
