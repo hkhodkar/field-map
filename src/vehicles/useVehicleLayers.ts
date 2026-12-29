@@ -1,7 +1,7 @@
 import type { GeoJSONSource } from "mapbox-gl/esm";
 import { useEffect, useRef } from "react";
 import type { LiveMap } from "../map/liveMap";
-import { blendHeading, blendPosition, type Placement } from "./motion";
+import { blendHeading, blendPosition, stepBack, type Placement } from "./motion";
 import { POLL_INTERVAL } from "./useVehicles";
 import { addVehicleImages, getBadgeName } from "./vehicleImages";
 import type { Vehicle } from "./vehicles";
@@ -16,6 +16,15 @@ const MOVE_DURATION = POLL_INTERVAL + 500;
 // After a longer gap (a hidden tab, a lost connection) the old position is too old to move from
 const MAX_GAP = POLL_INTERVAL * 2;
 const CLOSE_ZOOM = 14.5;
+const SELECTED_SIZE = 1.4;
+
+// After a jump: a little behind the new place, so a moving vehicle drives on at once.
+// It is as far as a vehicle always is behind its newest position.
+function getJumpStart(vehicle: Vehicle): Placement {
+  if (vehicle.status !== "moving") return vehicle;
+  const metres = (vehicle.speed / 3.6) * (MOVE_DURATION / 1000);
+  return { position: stepBack(vehicle, metres), heading: vehicle.heading };
+}
 
 function createFeatures(vehicles: Vehicle[], shown: Map<string, Placement>) {
   return {
@@ -97,19 +106,18 @@ export function useVehicleLayers(
     // Date.now also counts the time a laptop sleeps
     const gap = Date.now() - lastUpdateRef.current;
     lastUpdateRef.current = Date.now();
-    const jump =
-      gap > MAX_GAP ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const isLate = gap > MAX_GAP;
+    const isStill = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     const startTime = performance.now();
     let frame = 0;
     const draw = () => {
-      const progress = jump
+      const progress = isStill
         ? 1
         : Math.min((performance.now() - startTime) / MOVE_DURATION, 1);
 
       for (const vehicle of vehicles) {
-        const start = from.get(vehicle.id) ?? vehicle;
+        const start = (!isLate && from.get(vehicle.id)) || getJumpStart(vehicle);
         shown.set(vehicle.id, {
           position: blendPosition(start.position, vehicle.position, progress),
           heading: blendHeading(start.heading, vehicle.heading, progress),
@@ -132,7 +140,12 @@ export function useVehicleLayers(
 
     map.setFilter(RING_LAYER, [...isSelected]);
     for (const layer of [RING_LAYER, POINTER_LAYER, BADGE_LAYER]) {
-      map.setLayoutProperty(layer, "icon-size", ["case", isSelected, 1.4, 1]);
+      // Smaller when zoomed out, so that vehicles cover each other less
+      map.setLayoutProperty(layer, "icon-size", [
+        "interpolate", ["linear"], ["zoom"],
+        11, ["case", isSelected, SELECTED_SIZE * 0.6, 0.6],
+        14, ["case", isSelected, SELECTED_SIZE, 1],
+      ]);
       map.setLayoutProperty(layer, "symbol-sort-key", ["case", isSelected, 1, 0]);
     }
   }, [live, selectedVehicleId]);
