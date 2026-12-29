@@ -12,7 +12,6 @@
   --color-coral: #ff8f78;
 }
 
-
 /* A phone on its side, or a very small one */
 @custom-variant short (@media (max-height: 40rem));
 
@@ -36,4 +35,48 @@
 .mapboxgl-ctrl-attrib,
 .maplibregl-ctrl-attrib {
   direction: ltr;
+}
+
+/* The open list in our own colours. It is still a native select, so the keyboard and
+   screen readers work. A browser without base-select shows its own list. */
+@supports (appearance: base-select) {
+  .area-select,
+  .area-select::picker(select) {
+    appearance: base-select;
+  }
+
+  /* We draw our own arrow, the same in every browser */
+  .area-select::picker-icon {
+    display: none;
+  }
+
+  .area-select::picker(select) {
+    margin-block: 0.375rem;
+    padding: 0.375rem;
+    border: 1px solid var(--color-lagoon);
+    border-radius: 0.75rem;
+    background: var(--color-mangrove);
+    color: white;
+    box-shadow: 0 1rem 2rem rgb(0 0 0 / 0.35);
+  }
+
+  .area-select option {
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.5rem;
+  }
+
+  .area-select option:is(:hover, :focus-visible) {
+    outline: none;
+    background: var(--color-lagoon);
+  }
+
+  .area-select option:checked {
+    color: var(--color-signal);
+  }
+
+  /* The check mark goes to the end, so all names start on one line */
+  .area-select option::checkmark {
+    order: 1;
+    margin-inline-start: auto;
+  }
 }
