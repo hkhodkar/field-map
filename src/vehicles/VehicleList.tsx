@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { findArea } from "../areas/areas";
 import { useLang } from "../i18n/lang";
 import { VehicleIcon } from "./VehicleIcon";
@@ -9,8 +10,27 @@ const ICON_COLOR: Record<VehicleStatus, string> = {
   offline: "border border-coral text-coral",
 };
 
-export function VehicleList({ vehicles }: { vehicles: Vehicle[] }) {
+type Props = {
+  vehicles: Vehicle[];
+  selectedVehicleId: string | null;
+  onSelectVehicle: (id: string | null) => void;
+};
+
+export function VehicleList({
+  vehicles,
+  selectedVehicleId,
+  onSelectVehicle,
+}: Props) {
   const { lang, content } = useLang();
+  const listRef = useRef<HTMLUListElement>(null);
+
+  // A vehicle selected on the map may have its row far down the list
+  useEffect(() => {
+    listRef.current
+      ?.querySelector('[aria-pressed="true"]')
+      ?.scrollIntoView({ block: "nearest" });
+  }, [selectedVehicleId]);
+
   const speedFormat = new Intl.NumberFormat(content.locale, {
     style: "unit",
     unit: "kilometer-per-hour",
@@ -26,32 +46,45 @@ export function VehicleList({ vehicles }: { vehicles: Vehicle[] }) {
 
   return (
     <ul
+      ref={listRef}
       aria-label={content.vehicles}
-      className="min-h-0 flex-1 divide-y divide-lagoon overflow-y-auto border-t border-lagoon px-5 short:flex-none short:overflow-visible"
+      className="min-h-0 flex-1 divide-y divide-lagoon overflow-y-auto border-t border-lagoon short:flex-none short:overflow-visible"
     >
-      {vehicles.map((vehicle) => (
-        <li key={vehicle.id} className="flex items-center gap-3 py-3">
-          <span
-            className={`relative grid size-10 shrink-0 place-items-center rounded-full ${ICON_COLOR[vehicle.status]}`}
-          >
-            <VehicleIcon kind={vehicle.kind} />
-            <span className="sr-only">{content.kind[vehicle.kind]}</span>
-          </span>
+      {vehicles.map((vehicle) => {
+        const isSelected = vehicle.id === selectedVehicleId;
+        return (
+          <li key={vehicle.id}>
+            <button
+              type="button"
+              aria-pressed={isSelected}
+              onClick={() => onSelectVehicle(isSelected ? null : vehicle.id)}
+              className="flex w-full cursor-pointer items-center gap-3 px-5 py-3 text-start hover:bg-lagoon/40 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-signal aria-pressed:bg-lagoon/50"
+            >
+              <span
+                className={`grid size-10 shrink-0 place-items-center rounded-full ${ICON_COLOR[vehicle.status]}`}
+              >
+                <VehicleIcon kind={vehicle.kind} />
+                <span className="sr-only">{content.kind[vehicle.kind]}</span>
+              </span>
 
-          <div className="min-w-0 flex-1">
-            <p className="truncate">{findArea(vehicle.areaId)?.properties[lang]}</p>
-            <p className="text-sm text-shallow">
-              <bdi>{vehicle.id}</bdi>
-            </p>
-          </div>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate">
+                  {findArea(vehicle.areaId)?.properties[lang]}
+                </span>
+                <span className="block text-sm text-shallow">
+                  <bdi>{vehicle.id}</bdi>
+                </span>
+              </span>
 
-          <p className="text-sm tabular-nums">
-            {vehicle.status === "moving"
-              ? speedFormat.format(vehicle.speed)
-              : content.status[vehicle.status]}
-          </p>
-        </li>
-      ))}
+              <span className="text-sm tabular-nums">
+                {vehicle.status === "moving"
+                  ? speedFormat.format(vehicle.speed)
+                  : content.status[vehicle.status]}
+              </span>
+            </button>
+          </li>
+        );
+      })}
     </ul>
   );
 }

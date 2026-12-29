@@ -1,31 +1,27 @@
 import { useEffect } from "react";
 import { useLang } from "../i18n/lang";
 import { START_VIEW, type LiveMap } from "../map/liveMap";
+import { readColor } from "../map/readColor";
 import { AREA_LABELS, AREAS, findArea, getAreaView, type AreaId } from "./areas";
 
-const SOURCE = "areas";
-const FILL_LAYER = "area-fill";
+export const AREA_SOURCE = "areas";
+export const AREA_LAYER = "area-fill";
 const LABEL_LAYER = "area-label";
-
-// The map draws on a canvas, so it needs the real values of the colours in index.css
-function readColor(name: string) {
-  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-}
 
 function addAreaLayers(live: LiveMap) {
   const { map, addLayerBelowLabels, hidePlaceNames, labelFont } = live;
-  const lagoon = readColor("--color-lagoon");
-  const signal = readColor("--color-signal");
-  const mangrove = readColor("--color-mangrove");
-  const salt = readColor("--color-salt");
+  const lagoon = readColor("lagoon");
+  const signal = readColor("signal");
+  const mangrove = readColor("mangrove");
+  const salt = readColor("salt");
 
   // promoteId uses our own id for feature-state
-  map.addSource(SOURCE, { type: "geojson", data: AREAS, promoteId: "id" });
+  map.addSource(AREA_SOURCE, { type: "geojson", data: AREAS, promoteId: "id" });
 
   addLayerBelowLabels({
-    id: FILL_LAYER,
+    id: AREA_LAYER,
     type: "fill",
-    source: SOURCE,
+    source: AREA_SOURCE,
     paint: {
       "fill-color": ["case", ["boolean", ["feature-state", "selected"], false], signal, lagoon],
       "fill-opacity": [
@@ -39,7 +35,7 @@ function addAreaLayers(live: LiveMap) {
   addLayerBelowLabels({
     id: "area-border",
     type: "line",
-    source: SOURCE,
+    source: AREA_SOURCE,
     paint: {
       "line-color": ["case", ["boolean", ["feature-state", "selected"], false], signal, lagoon],
       "line-width": ["case", ["boolean", ["feature-state", "selected"], false], 4, 1.5],
@@ -69,14 +65,13 @@ function addAreaLayers(live: LiveMap) {
 export function useAreaLayers(
   live: LiveMap | null,
   selectedAreaId: AreaId | null,
-  onSelectArea: (id: AreaId | null) => void,
 ) {
   const { lang } = useLang();
 
   // No cleanup: the layers belong to the map, and are gone when MapView removes it.
   // The check stops a second add when Fast Refresh runs the effect again on the same map.
   useEffect(() => {
-    if (live && !live.map.getSource(SOURCE)) addAreaLayers(live);
+    if (live && !live.map.getSource(AREA_SOURCE)) addAreaLayers(live);
   }, [live]);
 
   // Each area has its names in the properties "en" and "ar"
@@ -90,7 +85,7 @@ export function useAreaLayers(
 
     for (const { properties } of AREAS.features) {
       live.map.setFeatureState(
-        { source: SOURCE, id: properties.id },
+        { source: AREA_SOURCE, id: properties.id },
         { selected: properties.id === selectedAreaId },
       );
     }
@@ -105,42 +100,4 @@ export function useAreaLayers(
       duration: 800,
     });
   }, [live, selectedAreaId]);
-
-  // Hover and click
-  useEffect(() => {
-    if (!live) return;
-    const { map } = live;
-    let hoveredId: AreaId | null = null;
-
-    const getAreaIdAt = (point: { x: number; y: number }) => {
-      const [feature] = map.queryRenderedFeatures([point.x, point.y], {
-        layers: [FILL_LAYER],
-      });
-      return findArea(feature?.properties?.id)?.properties.id ?? null;
-    };
-    const setHovered = (id: AreaId | null) => {
-      if (id === hoveredId) return;
-      if (hoveredId) map.setFeatureState({ source: SOURCE, id: hoveredId }, { hover: false });
-      if (id) map.setFeatureState({ source: SOURCE, id }, { hover: true });
-      map.getCanvas().style.cursor = id ? "pointer" : "";
-      hoveredId = id;
-    };
-
-    const handleMove = (event: { point: { x: number; y: number } }) =>
-      setHovered(getAreaIdAt(event.point));
-    const handleOut = () => setHovered(null);
-    // Outside all areas the id is null, and that clears the selection
-    const handleClick = (event: { point: { x: number; y: number } }) =>
-      onSelectArea(getAreaIdAt(event.point));
-
-    map.on("mousemove", handleMove);
-    map.on("mouseout", handleOut);
-    map.on("click", handleClick);
-    // Only `off` is safe here, because MapView may have removed the map already
-    return () => {
-      map.off("mousemove", handleMove);
-      map.off("mouseout", handleOut);
-      map.off("click", handleClick);
-    };
-  }, [live, onSelectArea]);
 }

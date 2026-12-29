@@ -37,12 +37,17 @@ export const createMapboxMap: CreateMap = (container, lang) => {
             });
 
             // The clip layer misses island names, because they are points of interest.
-            // They can only be found once they are drawn, so look again after each move.
-            map.on("idle", () => {
+            // They can only be found once they are drawn, so look again twice a second.
+            // The "idle" event would fit better, but moving vehicles never let the map rest.
+            let lastCheck = 0;
+            map.on("render", () => {
+                if (performance.now() - lastCheck < 500) return;
+                lastCheck = performance.now();
+
                 const target = { featuresetId: "poi", importId: "basemap" };
                 for (const feature of map.queryRenderedFeatures({ target })) {
                     const isIsland = feature.properties.class === "landform";
-                    // Every state change draws again and ends in a new idle, so do it only once
+                    // Every state change draws the map again, so do it only once
                     if (isIsland && !feature.state?.hide) {
                         map.setFeatureState(feature, { hide: true });
                     }

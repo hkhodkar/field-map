@@ -5,15 +5,34 @@ import { LanguageButton } from "./components/LanguageButton";
 import { useLang } from "./i18n/lang";
 import { FleetSummary } from "./vehicles/FleetSummary";
 import { VehicleList } from "./vehicles/VehicleList";
-import { VEHICLES } from "./vehicles/vehicles";
+import { useVehicles } from "./vehicles/useVehicles";
 import { MapView } from "./map/MapView";
 
 function App() {
   const { content } = useLang();
   const [selectedAreaId, setSelectedAreaId] = useState<AreaId | null>(null);
+  const [selectedVehicleId, setSelectedVehicleId] = useState<string | null>(null);
+  const vehicles = useVehicles();
   const areaVehicles = selectedAreaId
-    ? VEHICLES.filter((vehicle) => vehicle.areaId === selectedAreaId)
-    : VEHICLES;
+    ? vehicles?.filter((vehicle) => vehicle.areaId === selectedAreaId)
+    : vehicles;
+
+  const findVehicle = (id: string | null) =>
+    vehicles?.find((vehicle) => vehicle.id === id);
+
+  // The two selections must agree, so each handler clears the other one if it does not fit
+  const selectArea = (areaId: AreaId | null) => {
+    setSelectedAreaId(areaId);
+    if (areaId && findVehicle(selectedVehicleId)?.areaId !== areaId) {
+      setSelectedVehicleId(null);
+    }
+  };
+  const selectVehicle = (vehicleId: string | null) => {
+    setSelectedVehicleId(vehicleId);
+    if (vehicleId && findVehicle(vehicleId)?.areaId !== selectedAreaId) {
+      setSelectedAreaId(null);
+    }
+  };
 
   return (
     <div className="relative h-dvh overflow-hidden bg-salt">
@@ -24,18 +43,33 @@ function App() {
           <LanguageButton />
         </header>
 
-        <FleetSummary vehicles={VEHICLES} />
-        <AreaSelect
-          selectedAreaId={selectedAreaId}
-          onSelectArea={setSelectedAreaId}
-        />
-        <VehicleList vehicles={areaVehicles} />
+        {vehicles && areaVehicles ? (
+          <>
+            <FleetSummary vehicles={vehicles} />
+            <AreaSelect
+              selectedAreaId={selectedAreaId}
+              onSelectArea={selectArea}
+            />
+            <VehicleList
+              vehicles={areaVehicles}
+              selectedVehicleId={selectedVehicleId}
+              onSelectVehicle={selectVehicle}
+            />
+          </>
+        ) : (
+          <p role="status" className="px-5 text-shallow">
+            {content.vehiclesLoading}
+          </p>
+        )}
       </aside>
 
       <main className="absolute inset-0" aria-label={content.mapLabel}>
         <MapView
+          vehicles={vehicles}
           selectedAreaId={selectedAreaId}
-          onSelectArea={setSelectedAreaId}
+          selectedVehicleId={selectedVehicleId}
+          onSelectArea={selectArea}
+          onSelectVehicle={selectVehicle}
         />
       </main>
     </div>

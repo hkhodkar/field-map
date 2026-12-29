@@ -3,7 +3,10 @@ import type { CreateMap, LiveMap } from "./liveMap";
 import type { AreaId } from "../areas/areas";
 import { useAreaLayers } from "../areas/useAreaLayers";
 import { useLang } from "../i18n/lang";
+import { useVehicleLayers } from "../vehicles/useVehicleLayers";
+import type { Vehicle } from "../vehicles/vehicles";
 import { getPanelPadding } from "./panelPadding";
+import { useMapPointer } from "./useMapPointer";
 import { startVisibleTimeout } from "./visibleTimeout";
 
 // Each library is downloaded only when it is needed
@@ -30,11 +33,20 @@ function isRejected(error: unknown) {
 }
 
 type Props = {
+  vehicles: Vehicle[] | undefined; // undefined until the first update
   selectedAreaId: AreaId | null;
+  selectedVehicleId: string | null;
   onSelectArea: (id: AreaId | null) => void;
+  onSelectVehicle: (id: string | null) => void;
 };
 
-export function MapView({ selectedAreaId, onSelectArea }: Props) {
+export function MapView({
+  vehicles,
+  selectedAreaId,
+  selectedVehicleId,
+  onSelectArea,
+  onSelectVehicle,
+}: Props) {
   const { lang, content } = useLang();
   const { dir } = content;
   const containerRef = useRef<HTMLDivElement>(null);
@@ -58,6 +70,8 @@ export function MapView({ selectedAreaId, onSelectArea }: Props) {
     let cancelled = false;
     let created: LiveMap | null = null;
     const handleFailure = () => {
+      // In the same render as the new engine, so no frame can draw on a removed map
+      setLive(null);
       if (engine === "mapbox") setEngine("maplibre");
       else setFailed(true);
     };
@@ -115,8 +129,10 @@ export function MapView({ selectedAreaId, onSelectArea }: Props) {
     };
   }, [live, dir]);
 
-  // Stays after the padding effect: the last camera move wins, and it must be the selected area
-  useAreaLayers(live, selectedAreaId, onSelectArea);
+  // Keep this order. On a new map the last camera move wins: padding, then area, then vehicle.
+  useAreaLayers(live, selectedAreaId);
+  useVehicleLayers(live, vehicles, selectedVehicleId);
+  useMapPointer(live, onSelectArea, onSelectVehicle);
 
   return (
     <>
