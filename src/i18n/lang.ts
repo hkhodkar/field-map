@@ -1,5 +1,5 @@
 import { createContext, useContext } from "react";
-import type { VehicleStatus } from "../vehicles/vehicles";
+import type { VehicleKind, VehicleStatus } from "../vehicles/vehicles";
 
 export type Lang = "en" | "ar";
 
@@ -9,9 +9,11 @@ type LangContent = {
     name: string;
     title: string;
     mapLabel: string;
+    mapError: string;
     vehicles: string;
     summary: (moving: number, total: number) => string;
     status: Record<VehicleStatus, string>;
+    kind: Record<VehicleKind, string>;
 };
 
 export const CONTENT: Record<Lang, LangContent> = {
@@ -21,9 +23,11 @@ export const CONTENT: Record<Lang, LangContent> = {
         name: "English",
         title: "Field map",
         mapLabel: "Live map",
+        mapError: "The map could not load. Refresh the page to try again.",
         vehicles: "Vehicles",
         summary: (moving, total) => `${moving} of ${total} vehicles are moving`,
         status: { moving: "Moving", stopped: "Stopped", offline: "Offline" },
+        kind: { motorbike: "Motorbike", car: "Car" },
     },
     ar: {
         dir: "rtl",
@@ -31,9 +35,11 @@ export const CONTENT: Record<Lang, LangContent> = {
         name: "العربية",
         title: "خريطة الميدان",
         mapLabel: "الخريطة المباشرة",
+        mapError: "تعذّر تحميل الخريطة. حدّث الصفحة للمحاولة مرة أخرى.",
         vehicles: "المركبات",
         summary: (moving, total) => `المركبات المتحركة: ${moving} من ${total}`,
         status: { moving: "متحركة", stopped: "متوقفة", offline: "غير متصلة" },
+        kind: { motorbike: "دراجة نارية", car: "سيارة" },
     },
 };
 

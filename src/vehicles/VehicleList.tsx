@@ -23,9 +23,10 @@ export function VehicleList({ vehicles }: { vehicles: Vehicle[] }) {
       {vehicles.map((vehicle) => (
         <li key={vehicle.id} className="flex items-center gap-3 py-3">
           <span
-            className={`grid size-10 shrink-0 place-items-center rounded-full ${ICON_COLOR[vehicle.status]}`}
+            className={`relative grid size-10 shrink-0 place-items-center rounded-full ${ICON_COLOR[vehicle.status]}`}
           >
             <VehicleIcon kind={vehicle.kind} />
+            <span className="sr-only">{content.kind[vehicle.kind]}</span>
           </span>
 
           <div className="min-w-0 flex-1">
