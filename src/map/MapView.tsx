@@ -63,8 +63,7 @@ export function MapView() {
         created = createInCurrentLang(createMap, container);
         created.map.on("load", () => {
           stopTimeout();
-          setFailed(false); // a slow map can still load after the message
-          setLive(created);
+          setLive(created); // also hides the message if a slow map loads late
         });
         created.map.on("error", (event) => {
           console.error(event.error);
@@ -111,16 +110,17 @@ export function MapView() {
 
   return (
     <>
-      <div ref={containerRef} className="size-full" />
-      {failed && (
-        // Covers only the part of the map outside the panel, with room for the map buttons
-        <div className="pointer-events-none absolute inset-x-0 top-0 bottom-3/5 grid place-items-center px-14 md:start-96 md:bottom-0">
-          <p
-            role="alert"
-            className="rounded-xl bg-mangrove px-5 py-3 text-center text-white"
-          >
-            {content.mapError}
-          </p>
+      {/* isolate keeps the map buttons under the cover, inert keeps them out of the tab order */}
+      <div ref={containerRef} className="isolate size-full" inert={!live} />
+
+      {/* Hides the half-drawn map until it has loaded in the right language */}
+      {!live && (
+        <div className="absolute inset-0 bg-salt text-mangrove">
+          {/* The part of the map outside the panel */}
+          <div className="absolute inset-x-0 top-0 bottom-3/5 grid place-items-center p-6 text-center md:start-96 md:bottom-0">
+            {!failed && <p role="status">{content.mapLoading}</p>}
+            {failed && <p role="alert">{content.mapError}</p>}
+          </div>
         </div>
       )}
     </>

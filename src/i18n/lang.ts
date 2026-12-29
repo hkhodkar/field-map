@@ -9,6 +9,7 @@ type LangContent = {
     name: string;
     title: string;
     mapLabel: string;
+    mapLoading: string;
     mapError: string;
     vehicles: string;
     summary: (moving: number, total: number) => string;
@@ -23,6 +24,7 @@ export const CONTENT: Record<Lang, LangContent> = {
         name: "English",
         title: "Field map",
         mapLabel: "Live map",
+        mapLoading: "Loading map…",
         mapError: "The map could not load. Refresh the page to try again.",
         vehicles: "Vehicles",
         summary: (moving, total) => `${moving} of ${total} vehicles are moving`,
@@ -35,6 +37,7 @@ export const CONTENT: Record<Lang, LangContent> = {
         name: "العربية",
         title: "خريطة الميدان",
         mapLabel: "الخريطة المباشرة",
+        mapLoading: "جارٍ تحميل الخريطة…",
         mapError: "تعذّر تحميل الخريطة. حدّث الصفحة للمحاولة مرة أخرى.",
         vehicles: "المركبات",
         summary: (moving, total) => `المركبات المتحركة: ${moving} من ${total}`,
