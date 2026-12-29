@@ -57,8 +57,22 @@ export function blendPosition(a: LngLat, b: LngLat, progress: number): LngLat {
     return [a[0] + (b[0] - a[0]) * progress, a[1] + (b[1] - a[1]) * progress];
 }
 
-// Turns the short way round: from 350 to 10 is +20, not -340
+// The short way round: from 350 to 10 is +20, not -340
+export function getTurn(a: number, b: number) {
+    return ((b - a + 540) % 360) - 180;
+}
+
 export function blendHeading(a: number, b: number, progress: number) {
-    const turn = ((b - a + 540) % 360) - 180;
-    return (a + turn * progress + 360) % 360;
+    return (a + getTurn(a, b) * progress + 360) % 360;
+}
+
+// The place some metres straight behind a vehicle
+export function stepBack({ position, heading }: Placement, metres: number): LngLat {
+    const angle = heading * (Math.PI / 180);
+    const metresPerLngDegree =
+        METRES_PER_DEGREE * Math.cos(position[1] * (Math.PI / 180));
+    return [
+        position[0] - (metres * Math.sin(angle)) / metresPerLngDegree,
+        position[1] - (metres * Math.cos(angle)) / METRES_PER_DEGREE,
+    ];
 }

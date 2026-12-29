@@ -34,6 +34,7 @@ export function VehicleList({
   const speedFormat = new Intl.NumberFormat(content.locale, {
     style: "unit",
     unit: "kilometer-per-hour",
+    maximumFractionDigits: 0,
   });
 
   if (vehicles.length === 0) {

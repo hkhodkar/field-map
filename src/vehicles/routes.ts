@@ -3,7 +3,8 @@ import type { LngLat } from "./motion";
 
 type Route = {
     areaId: AreaId;
-    speed: number; // km/h, the fastest that vehicles drive here
+    topSpeed: number; // km/h
+    vehicles: number;
     points: LngLat[]; // a loop: the last point is the first one again
 };
 
@@ -11,7 +12,8 @@ type Route = {
 export const ROUTES: Route[] = [
     {
         areaId: "al-reem",
-        speed: 48,
+        topSpeed: 48,
+        vehicles: 6,
         points: [
             [54.3987, 24.50254], [54.39805, 24.50263], [54.398, 24.50242], [54.39889, 24.50232],
             [54.39921, 24.50202], [54.39811, 24.49425], [54.39922, 24.49378], [54.40075, 24.49353],
@@ -34,7 +36,8 @@ export const ROUTES: Route[] = [
     },
     {
         areaId: "al-bateen",
-        speed: 55,
+        topSpeed: 55,
+        vehicles: 6,
         points: [
             [54.35118, 24.45123], [54.35079, 24.45164], [54.3507, 24.45208], [54.3506, 24.45222],
             [54.35037, 24.4523], [54.3501, 24.4522], [54.35001, 24.452], [54.35009, 24.45177],
@@ -53,7 +56,8 @@ export const ROUTES: Route[] = [
     },
     {
         areaId: "yas",
-        speed: 60,
+        topSpeed: 60,
+        vehicles: 7,
         points: [
             [54.60204, 24.50962], [54.60194, 24.51133], [54.60404, 24.51146], [54.60505, 24.51136],
             [54.6147, 24.50945], [54.61502, 24.50915], [54.61368, 24.50345], [54.61354, 24.5034],
@@ -75,7 +79,8 @@ export const ROUTES: Route[] = [
     },
     {
         areaId: "al-zahiyah",
-        speed: 45,
+        topSpeed: 45,
+        vehicles: 0, // on purpose, to show the empty list
         points: [
             [54.37631, 24.49308], [54.37615, 24.49328], [54.3759, 24.49331], [54.37532, 24.49398],
             [54.37157, 24.49872], [54.37163, 24.49914], [54.37388, 24.50329], [54.37378, 24.50341],
@@ -91,7 +96,8 @@ export const ROUTES: Route[] = [
     },
     {
         areaId: "khalifa-city",
-        speed: 60,
+        topSpeed: 60,
+        vehicles: 7,
         points: [
             [54.55144, 24.4097], [54.55162, 24.40975], [54.55174, 24.40943], [54.55155, 24.40938],
             [54.5515, 24.40924], [54.55097, 24.40909], [54.55056, 24.4092], [54.5502, 24.41028],
@@ -105,7 +111,8 @@ export const ROUTES: Route[] = [
     },
     {
         areaId: "mussafah",
-        speed: 50,
+        topSpeed: 50,
+        vehicles: 6,
         points: [
             [54.50168, 24.35729], [54.50176, 24.35573], [54.50181, 24.35563], [54.50194, 24.3556],
             [54.50194, 24.3552], [54.50173, 24.3548], [54.50184, 24.3546], [54.50201, 24.35454],
@@ -128,7 +135,8 @@ export const ROUTES: Route[] = [
     },
     {
         areaId: "al-maryah",
-        speed: 35,
+        topSpeed: 35,
+        vehicles: 3,
         points: [
             [54.39022, 24.5036], [54.39002, 24.50219], [54.38973, 24.49987], [54.38958, 24.4987],
             [54.39111, 24.49856], [54.39116, 24.49894], [54.3916, 24.5023], [54.39174, 24.50343],
@@ -137,7 +145,8 @@ export const ROUTES: Route[] = [
     },
     {
         areaId: "saadiyat",
-        speed: 45,
+        topSpeed: 45,
+        vehicles: 5,
         points: [
             [54.45136, 24.53732], [54.4521, 24.53734], [54.4521, 24.53744], [54.45157, 24.5374],
             [54.45084, 24.53747], [54.45063, 24.5377], [54.4506, 24.53799], [54.45112, 24.54099],
