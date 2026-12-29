@@ -12,6 +12,8 @@ function App() {
   const { content } = useLang();
   const [selectedAreaId, setSelectedAreaId] = useState<AreaId | null>(null);
   const [selectedVehicleId, setSelectedVehicleId] = useState<string | null>(null);
+  // Goes up by one each time the user asks for the start view
+  const [resetViewCount, setResetViewCount] = useState(0);
   const { vehicles, hasFailed } = useVehicles();
   const areaVehicles = selectedAreaId
     ? vehicles?.filter((vehicle) => vehicle.areaId === selectedAreaId)
@@ -26,6 +28,11 @@ function App() {
     if (areaId && findVehicle(selectedVehicleId)?.areaId !== areaId) {
       setSelectedVehicleId(null);
     }
+  };
+  // Only here, because a click on the empty map also clears the area but must not move the map
+  const selectAreaFromList = (areaId: AreaId | null) => {
+    selectArea(areaId);
+    if (!areaId) setResetViewCount((count) => count + 1);
   };
   const selectVehicle = (vehicleId: string | null) => {
     setSelectedVehicleId(vehicleId);
@@ -58,7 +65,7 @@ function App() {
             <FleetSummary vehicles={vehicles} />
             <AreaSelect
               selectedAreaId={selectedAreaId}
-              onSelectArea={selectArea}
+              onSelectArea={selectAreaFromList}
             />
             <VehicleList
               vehicles={areaVehicles}
@@ -74,6 +81,7 @@ function App() {
           vehicles={vehicles}
           selectedAreaId={selectedAreaId}
           selectedVehicleId={selectedVehicleId}
+          resetViewCount={resetViewCount}
           onSelectArea={selectArea}
           onSelectVehicle={selectVehicle}
         />

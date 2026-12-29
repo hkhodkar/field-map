@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
-import type { CreateMap, LiveMap } from "./liveMap";
+import { START_VIEW, type CreateMap, type LiveMap } from "./liveMap";
 import type { AreaId } from "../areas/areas";
 import { useAreaLayers } from "../areas/useAreaLayers";
 import { useLang } from "../i18n/lang";
@@ -36,6 +36,7 @@ type Props = {
   vehicles: Vehicle[] | undefined; // undefined until the first update
   selectedAreaId: AreaId | null;
   selectedVehicleId: string | null;
+  resetViewCount: number;
   onSelectArea: (id: AreaId | null) => void;
   onSelectVehicle: (id: string | null) => void;
 };
@@ -44,6 +45,7 @@ export function MapView({
   vehicles,
   selectedAreaId,
   selectedVehicleId,
+  resetViewCount,
   onSelectArea,
   onSelectVehicle,
 }: Props) {
@@ -129,7 +131,14 @@ export function MapView({
     };
   }, [live, dir]);
 
-  // Keep this order. On a new map the last camera move wins: padding, then area, then vehicle.
+  // Back to the start view, inside the padding that the map already has
+  useEffect(() => {
+    if (resetViewCount > 0) {
+      live?.map.easeTo({ ...START_VIEW, bearing: 0, duration: 800 });
+    }
+  }, [live, resetViewCount]);
+
+  // Keep this order. On a new map the last camera move wins: padding, start view, then area, then vehicle.
   useAreaLayers(live, selectedAreaId);
   useVehicleLayers(live, vehicles, selectedVehicleId);
   useMapPointer(live, onSelectArea, onSelectVehicle);
