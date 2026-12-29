@@ -22,6 +22,34 @@ export const createMapboxMap: CreateMap = (container, lang) => {
 
     return {
         map,
+        // Mapbox Standard hides its layers, but has slots to put ours between them
+        addLayerBelowLabels: (layer) => {
+            map.addLayer({ ...layer, slot: "middle" });
+        },
+        hidePlaceNames: (polygons) => {
+            map.addSource("hidden-names", { type: "geojson", data: polygons });
+            map.addLayer({
+                id: "hidden-names",
+                type: "clip",
+                source: "hidden-names",
+                // Hides only the names below this layer, so ours must be added after it
+                layout: { "clip-layer-types": ["symbol"] },
+            });
+
+            // The clip layer misses island names, because they are points of interest.
+            // They can only be found once they are drawn, so look again after each move.
+            map.on("idle", () => {
+                const target = { featuresetId: "poi", importId: "basemap" };
+                for (const feature of map.queryRenderedFeatures({ target })) {
+                    const isIsland = feature.properties.class === "landform";
+                    // Every state change draws again and ends in a new idle, so do it only once
+                    if (isIsland && !feature.state?.hide) {
+                        map.setFeatureState(feature, { hide: true });
+                    }
+                }
+            });
+        },
+        labelFont: ["DIN Pro Bold", "Arial Unicode MS Bold"],
         setLanguage: (newLang) => {
             map.setLanguage(newLang);
             translateControls(container, newLang);

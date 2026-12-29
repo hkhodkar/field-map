@@ -1,13 +1,34 @@
-import type { Map as MapboxMap } from "mapbox-gl/esm";
+import type { FeatureCollection, Polygon } from "geojson";
+import type { LayerSpecification, Map as MapboxMap } from "mapbox-gl/esm";
 import type { Lang } from "../i18n/lang";
+
+// Only the methods that work the same in both libraries
+export type SharedMap = Pick<
+    MapboxMap,
+    | "on"
+    | "off"
+    | "setPadding"
+    | "easeTo"
+    | "fitBounds"
+    | "getContainer"
+    | "getCanvas"
+    | "addSource"
+    | "getSource"
+    | "addLayer"
+    | "setLayoutProperty"
+    | "setFeatureState"
+    | "queryRenderedFeatures"
+    | "remove"
+>;
 
 // What the app needs from a map, whichever library draws it
 export type LiveMap = {
-    // Only the methods that work the same in both libraries
-    map: Pick<
-        MapboxMap,
-        "on" | "off" | "setPadding" | "easeTo" | "getContainer" | "remove"
-    >;
+    map: SharedMap;
+    // Each library has its own way to put a layer under the place names
+    addLayerBelowLabels: (layer: LayerSpecification) => void;
+    // And its own way to hide the names it draws inside some polygons
+    hidePlaceNames: (polygons: FeatureCollection<Polygon>) => void;
+    labelFont: string[]; // the two styles have different fonts
     setLanguage: (lang: Lang) => void;
 };
 

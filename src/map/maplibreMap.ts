@@ -3,7 +3,7 @@ import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import "maplibre-gl/dist/maplibre-gl.css";
 import type { Lang } from "../i18n/lang";
 import { CONTROL_LABELS, translateControls } from "./controlLabels";
-import { START_VIEW, type CreateMap, type LiveMap } from "./liveMap";
+import { START_VIEW, type CreateMap, type SharedMap } from "./liveMap";
 
 maplibregl.setWorkerUrl(workerUrl);
 
@@ -46,9 +46,26 @@ export const createMapLibreMap: CreateMap = (container, lang) => {
     // On an error the control writes a label in the first language again
     geolocate.on("error", () => translateControls(container, currentLang));
 
+    // MapLibre began as a copy of Mapbox GL, and the methods we use are the same
+    const sharedMap = map as unknown as SharedMap;
+
     return {
-        // MapLibre began as a copy of Mapbox GL, and the methods we use are the same
-        map: map as unknown as LiveMap["map"],
+        map: sharedMap,
+        // The first symbol layer is the lowest one with place names
+        addLayerBelowLabels: (layer) => {
+            const firstLabel = map.getStyle().layers.find(({ type }) => type === "symbol");
+            sharedMap.addLayer(layer, firstLabel?.id);
+        },
+        hidePlaceNames: (polygons) => {
+            for (const layer of map.getStyle().layers) {
+                if (layer.type !== "symbol" || layer["source-layer"] !== "place") continue;
+
+                const isOutside: maplibregl.ExpressionSpecification = ["!", ["within", polygons]];
+                const filter = layer.filter as maplibregl.ExpressionSpecification | undefined;
+                map.setFilter(layer.id, filter ? ["all", filter, isOutside] : isOutside);
+            }
+        },
+        labelFont: ["Noto Sans Bold"],
         setLanguage: (newLang) => {
             currentLang = newLang;
             setLabelLanguage(map, newLang);

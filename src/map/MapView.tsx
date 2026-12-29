@@ -1,5 +1,7 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import type { CreateMap, LiveMap } from "./liveMap";
+import type { AreaId } from "../areas/areas";
+import { useAreaLayers } from "../areas/useAreaLayers";
 import { useLang } from "../i18n/lang";
 import { getPanelPadding } from "./panelPadding";
 import { startVisibleTimeout } from "./visibleTimeout";
@@ -27,7 +29,12 @@ function isRejected(error: unknown) {
   );
 }
 
-export function MapView() {
+type Props = {
+  selectedAreaId: AreaId | null;
+  onSelectArea: (id: AreaId | null) => void;
+};
+
+export function MapView({ selectedAreaId, onSelectArea }: Props) {
   const { lang, content } = useLang();
   const { dir } = content;
   const containerRef = useRef<HTMLDivElement>(null);
@@ -107,6 +114,9 @@ export function MapView() {
       map.off("resize", updatePadding);
     };
   }, [live, dir]);
+
+  // Stays after the padding effect: the last camera move wins, and it must be the selected area
+  useAreaLayers(live, selectedAreaId, onSelectArea);
 
   return (
     <>
