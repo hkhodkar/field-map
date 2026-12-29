@@ -10,3 +10,5 @@ export type LiveMap = {
 const ABU_DHABI: [number, number] = [54.4, 24.46];
 
 export const START_VIEW = { center: ABU_DHABI, zoom: 11.5, pitch: 40 };
+
+export type CreateMap = (container: HTMLElement, lang: Lang) => LiveMap;

@@ -1,14 +1,14 @@
 import * as mapboxgl from "mapbox-gl/esm";
 import "mapbox-gl/dist/mapbox-gl.css";
-import { START_VIEW, type LiveMap } from "./liveMap";
+import { START_VIEW, type CreateMap } from "./liveMap";
 
-export function createMapboxMap(container: HTMLElement): LiveMap {
+export const createMapboxMap: CreateMap = (container, lang) => {
     const map = new mapboxgl.Map({
         ...START_VIEW,
         accessToken: import.meta.env.VITE_MAPBOX_TOKEN,
         container,
         style: "mapbox://styles/mapbox/standard",
-        config: { basemap: { theme: "faded" } },
+        language: lang,
     });
 
     map.addControl(new mapboxgl.NavigationControl());
@@ -18,6 +18,5 @@ export function createMapboxMap(container: HTMLElement): LiveMap {
         }),
     );
 
-    return { map, setLanguage: (lang) => map.setLanguage(lang) };
-}
-
+    return { map, setLanguage: (newLang) => map.setLanguage(newLang) };
+};

@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
+import type { CreateMap, LiveMap } from "./liveMap";
 import { useLang } from "../i18n/lang";
-import type { LiveMap } from "./liveMap";
 import { getPanelPadding } from "./panelPadding";
 
 // Each library is downloaded only when it is needed
@@ -32,6 +32,14 @@ export function MapView() {
   const containerRef = useRef<HTMLDivElement>(null);
   const [engine, setEngine] = useState<Engine>(FIRST_ENGINE);
   const [live, setLive] = useState<LiveMap | null>(null);
+  // Uses the current language, but a language change must not rebuild the map
+  const createInCurrentLang = useEffectEvent(
+    (createMap: CreateMap, container: HTMLElement) => {
+      const created = createMap(container, lang);
+      created.map.setPadding(getPanelPadding(container, dir));
+      return created;
+    },
+  );
 
   // Create the map, and replace it if the engine changes
   useEffect(() => {
@@ -46,7 +54,7 @@ export function MapView() {
     ENGINES[engine]().then((createMap) => {
       if (cancelled) return;
 
-      created = createMap(container);
+      created = createInCurrentLang(createMap, container);
       created.map.on("load", () => {
         clearTimeout(timer);
         setLive(created);
