@@ -1,0 +1,83 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  color: #1c2733;
+  background: #f4f6f8;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+h1 {
+  font-size: 1.25rem;
+}
+
+h2 {
+  font-size: 1rem;
+}
+
+.shell {
+  display: grid;
+  grid-template: "header header" auto "panel map" 1fr / 22rem 1fr;
+  block-size: 100dvh;
+}
+
+.shell-header {
+  grid-area: header;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+  background: #fff;
+  border-block-end: 1px solid #d5dce3;
+}
+
+.shell-panel {
+  grid-area: panel;
+  display: grid;
+  align-content: start;
+  gap: 0.75rem;
+  padding: 1rem;
+  overflow: auto;
+  background: #fff;
+  border-inline-end: 1px solid #d5dce3;
+}
+
+.shell-map {
+  grid-area: map;
+  position: relative;
+  min-inline-size: 0;
+  min-block-size: 0;
+}
+
+.language-select {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.language-select select {
+  padding: 0.375rem 0.5rem;
+  font: inherit;
+}
+
+@media (max-width: 45rem) {
+  .shell {
+    grid-template: "header" auto "map" 1fr "panel" 40dvh / 1fr;
+  }
+
+  .shell-panel {
+    border-inline-end: 0;
+    border-block-start: 1px solid #d5dce3;
+  }
+}
