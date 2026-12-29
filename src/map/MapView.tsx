@@ -2,6 +2,7 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 import type { CreateMap, LiveMap } from "./liveMap";
 import { useLang } from "../i18n/lang";
 import { getPanelPadding } from "./panelPadding";
+import { startVisibleTimeout } from "./visibleTimeout";
 
 // Each library is downloaded only when it is needed
 const ENGINES = {
@@ -15,7 +16,7 @@ const FIRST_ENGINE: Engine = import.meta.env.VITE_MAPBOX_TOKEN
   ? "mapbox"
   : "maplibre";
 
-const LOAD_TIMEOUT = 10_000;
+const LOAD_TIMEOUT = 10; // seconds
 const REJECTED = [401, 402, 403, 429]; // bad token, or no quota left
 
 function isRejected(error: unknown) {
@@ -32,6 +33,7 @@ export function MapView() {
   const containerRef = useRef<HTMLDivElement>(null);
   const [engine, setEngine] = useState<Engine>(FIRST_ENGINE);
   const [live, setLive] = useState<LiveMap | null>(null);
+  const [failed, setFailed] = useState(false);
   // Uses the current language, but a language change must not rebuild the map
   const createInCurrentLang = useEffectEvent(
     (createMap: CreateMap, container: HTMLElement) => {
@@ -48,25 +50,39 @@ export function MapView() {
 
     let cancelled = false;
     let created: LiveMap | null = null;
-    const switchToFallback = () => setEngine("maplibre");
-    const timer = setTimeout(switchToFallback, LOAD_TIMEOUT);
+    const handleFailure = () => {
+      if (engine === "mapbox") setEngine("maplibre");
+      else setFailed(true);
+    };
+    const stopTimeout = startVisibleTimeout(handleFailure, LOAD_TIMEOUT);
 
-    ENGINES[engine]().then((createMap) => {
-      if (cancelled) return;
+    ENGINES[engine]()
+      .then((createMap) => {
+        if (cancelled) return;
 
-      created = createInCurrentLang(createMap, container);
-      created.map.on("load", () => {
-        clearTimeout(timer);
-        setLive(created);
+        created = createInCurrentLang(createMap, container);
+        created.map.on("load", () => {
+          stopTimeout();
+          setFailed(false); // a slow map can still load after the message
+          setLive(created);
+        });
+        created.map.on("error", (event) => {
+          console.error(event.error);
+          if (engine === "mapbox" && isRejected(event.error)) handleFailure();
+        });
+      })
+      .catch((error: unknown) => {
+        if (cancelled) return;
+
+        console.error(error);
+        stopTimeout();
+        container.replaceChildren(); // a failed constructor leaves elements behind
+        handleFailure();
       });
-      created.map.on("error", (event) => {
-        if (isRejected(event.error)) switchToFallback();
-      });
-    });
 
     return () => {
       cancelled = true;
-      clearTimeout(timer);
+      stopTimeout();
       created?.map.remove();
       setLive(null);
     };
@@ -77,12 +93,36 @@ export function MapView() {
     live?.setLanguage(lang);
   }, [live, lang]);
 
-  // The panel changes side with the direction, so move the map's centre too
+  // The panel moves with the direction and the screen size, so move the map's centre too
   useEffect(() => {
     if (!live) return;
-    const padding = getPanelPadding(live.map.getContainer(), dir);
-    live.map.easeTo({ padding });
+    const { map } = live;
+    const getPadding = () => getPanelPadding(map.getContainer(), dir);
+    const updatePadding = () => {
+      map.setPadding(getPadding());
+    };
+
+    map.easeTo({ padding: getPadding() });
+    map.on("resize", updatePadding);
+    return () => {
+      map.off("resize", updatePadding);
+    };
   }, [live, dir]);
 
-  return <div ref={containerRef} className="size-full" />;
+  return (
+    <>
+      <div ref={containerRef} className="size-full" />
+      {failed && (
+        // Covers only the part of the map outside the panel, with room for the map buttons
+        <div className="pointer-events-none absolute inset-x-0 top-0 bottom-3/5 grid place-items-center px-14 md:start-96 md:bottom-0">
+          <p
+            role="alert"
+            className="rounded-xl bg-mangrove px-5 py-3 text-center text-white"
+          >
+            {content.mapError}
+          </p>
+        </div>
+      )}
+    </>
+  );
 }
