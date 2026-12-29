@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useState, type ReactNode } from "react";
+import { useLayoutEffect, useState, type ReactNode } from "react";
 import { CONTENT, LangContext, type Lang } from "./lang";
 import { readSavedLang, saveLang } from "./savedLang";
 
@@ -9,11 +9,16 @@ export function LangProvider({ children }: { children: ReactNode }) {
   useLayoutEffect(() => {
     document.documentElement.lang = lang;
     document.documentElement.dir = CONTENT[lang].dir;
+    document.title = CONTENT[lang].title;
   }, [lang]);
 
-  useEffect(() => {
-    saveLang(lang);
-  }, [lang]);
+  // Save only a language the user picked, never the default
+  const pickLang = (newLang: Lang) => {
+    setLang(newLang);
+    saveLang(newLang);
+  };
 
-  return <LangContext value={{ lang, setLang }}>{children}</LangContext>;
+  return (
+    <LangContext value={{ lang, setLang: pickLang }}>{children}</LangContext>
+  );
 }
