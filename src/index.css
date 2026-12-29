@@ -13,15 +13,17 @@
 }
 
 
-/* Keep the Mapbox logo, credits and buttons out from under the panel */
-.mapboxgl-control-container {
+/* Keep the map logo, credits and buttons out from under the panel */
+.mapboxgl-control-container,
+.maplibregl-control-container {
   position: absolute;
   inset: 0 0 60%;
   pointer-events: none;
 }
 
 @media (min-width: 48rem) {
-  .mapboxgl-control-container {
+  .mapboxgl-control-container,
+  .maplibregl-control-container {
     inset-block-end: 0;
     inset-inline-start: 24rem;
   }

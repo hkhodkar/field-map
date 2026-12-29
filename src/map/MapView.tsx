@@ -1,54 +1,80 @@
 import { useEffect, useRef, useState } from "react";
-import * as mapboxgl from "mapbox-gl/esm";
-import "mapbox-gl/dist/mapbox-gl.css";
 import { useLang } from "../i18n/lang";
+import type { LiveMap } from "./liveMap";
 import { getPanelPadding } from "./panelPadding";
 
-const ABU_DHABI: [number, number] = [54.4, 24.46];
+// Each library is downloaded only when it is needed
+const ENGINES = {
+  mapbox: () => import("./mapboxMap").then((file) => file.createMapboxMap),
+  maplibre: () =>
+    import("./maplibreMap").then((file) => file.createMapLibreMap),
+};
+type Engine = keyof typeof ENGINES;
+
+const FIRST_ENGINE: Engine = import.meta.env.VITE_MAPBOX_TOKEN
+  ? "mapbox"
+  : "maplibre";
+
+const LOAD_TIMEOUT = 10_000;
+const REJECTED = [401, 402, 403, 429]; // bad token, or no quota left
+
+function isRejected(error: unknown) {
+  return (
+    error instanceof Error &&
+    "status" in error &&
+    REJECTED.includes(Number(error.status))
+  );
+}
 
 export function MapView() {
   const { lang, content } = useLang();
   const { dir } = content;
   const containerRef = useRef<HTMLDivElement>(null);
-  const [map, setMap] = useState<mapboxgl.Map | null>(null);
+  const [engine, setEngine] = useState<Engine>(FIRST_ENGINE);
+  const [live, setLive] = useState<LiveMap | null>(null);
 
-  // Create the map once, and remove it on unmount
+  // Create the map, and replace it if the engine changes
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
 
-    const instance = new mapboxgl.Map({
-      accessToken: import.meta.env.VITE_MAPBOX_TOKEN,
-      container,
-      style: "mapbox://styles/mapbox/standard",
-      config: { basemap: { theme: "faded" } },
-      center: ABU_DHABI,
-      zoom: 11.5,
-      pitch: 40,
+    let cancelled = false;
+    let created: LiveMap | null = null;
+    const switchToFallback = () => setEngine("maplibre");
+    const timer = setTimeout(switchToFallback, LOAD_TIMEOUT);
+
+    ENGINES[engine]().then((createMap) => {
+      if (cancelled) return;
+
+      created = createMap(container);
+      created.map.on("load", () => {
+        clearTimeout(timer);
+        setLive(created);
+      });
+      created.map.on("error", (event) => {
+        if (isRejected(event.error)) switchToFallback();
+      });
     });
-    instance.addControl(new mapboxgl.NavigationControl());
-    instance.addControl(
-      new mapboxgl.GeolocateControl({
-        positionOptions: { enableHighAccuracy: true },
-      }),
-    );
-    instance.on("load", () => setMap(instance));
 
     return () => {
-      instance.remove();
-      setMap(null);
+      cancelled = true;
+      clearTimeout(timer);
+      created?.map.remove();
+      setLive(null);
     };
-  }, []);
+  }, [engine]);
 
   // Keep the map labels in the app's language
   useEffect(() => {
-    map?.setLanguage(lang);
-  }, [map, lang]);
+    live?.setLanguage(lang);
+  }, [live, lang]);
 
   // The panel changes side with the direction, so move the map's centre too
   useEffect(() => {
-    map?.easeTo({ padding: getPanelPadding(map.getContainer(), dir) });
-  }, [map, dir]);
+    if (!live) return;
+    const padding = getPanelPadding(live.map.getContainer(), dir);
+    live.map.easeTo({ padding });
+  }, [live, dir]);
 
   return <div ref={containerRef} className="size-full" />;
 }
